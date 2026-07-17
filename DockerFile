@@ -1,25 +1,26 @@
-FROM library/python:3.8-slim-buster
+FROM library/python:3.13-slim-bookworm
 
+# The build-essential/libpq/cairo/pango layers the old image carried were there for
+# psycopg2 and Pillow. Neither is a dependency any more, and everything in the lock
+# file ships a wheel, so nothing needs a compiler.
 RUN apt-get update \
-    # dependencies for building Python packages
-    && apt-get install -y build-essential \
-    # psycopg2 dependencies
-    && apt-get install -y libpq-dev \
     # Translations dependencies
     && apt-get install -y gettext \
-    && apt-get install -y libcairo2 libpango-1.0-0 libpangocairo-1.0-0 libgdk-pixbuf2.0-0 libffi-dev shared-mime-info \
     # cleaning up unused files
     && apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false \
     && rm -rf /var/lib/apt/lists/*
 
+RUN pip install --no-cache-dir pdm
+
 RUN mkdir -p /usr/src/app
 WORKDIR /usr/src/app
 
-COPY ./requirements.txt /requirements.txt
-RUN pip install --no-cache-dir -r /requirements.txt \
-    && rm -rf /requirements.txt
+COPY pyproject.toml pdm.lock /usr/src/app/
+RUN pdm install --check --prod --no-editable
 
 COPY . /usr/src/app
+
+ENV PATH="/usr/src/app/.venv/bin:$PATH"
 
 EXPOSE 80
 
