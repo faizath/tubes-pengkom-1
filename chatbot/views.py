@@ -101,7 +101,7 @@ def dashboard(request):
       data_admin = ChatbotUser.objects.get(username=request.session['user'])
       if request.session['session'] == data_admin.password:
          data_cart = ChatbotCart.objects.all()
-         SOURCE_CODE = "https://github.com/faizath/tubes-pengkom-1"
+         SOURCE_CODE = "https://github.com/faizath/chatbot-simulation"
          today_data_sales = ChatbotSale.objects.filter(date=TODAY_UNIX)
          total_data_sales = ChatbotSale.objects.all()
          today_income = 0
