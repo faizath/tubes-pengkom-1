@@ -29,13 +29,21 @@ caprover deploy -b master
 ```
 
 Manual deployment
+
+Dependencies are managed with [PDM](https://pdm-project.org/) (`pyproject.toml` + `pdm.lock`), on Python 3.13.
 ```
 git clone https://github.com/faizath/tubes-pengkom-1.git
 cd tubes-pengkom-1
-python manage.py makemigrations
-python manage.py migrate
-python manage.py runserver
+pdm install
+pdm run python manage.py migrate
+pdm run python manage.py runserver
 ```
+
+The Telegram bot polls in its own process, so start it alongside the web server:
+```
+pdm run python manage.py runbot
+```
+It needs a `ChatbotUser` row with `username='admin'` and a `telegram_token` set; without one it exits with an error.
 
 ### Demonstration
 [Demonstration Video](https://faizath.github.io/?q=VTJGc2RHVmtYMStVOWhVK1JkN2I1VHF4aHZFN2p1em1HRHVwTzRmUGgyQWhMWGZ1RzlobXBHdit1SWhWejZGaDl0bEpNdWNtVk1qY0NMeWVsMjFQaXc9PQ%3D%3D&k=bSNrYm5zMzlwYmUmITImRFpebjJIISR3eFdFZyFmXm5eekEyRllUQkNRcGk1KjlhXmpNU1JAOSo4IyMlUDJkN3dmWmJIOFJhY2I4eHQjTjJ1QmNZRnVkOFdueW92I3ZhcmZHIWd1dmhGRGJoTnZAMnVWcTkhOXokeWNZKkJXJCM%3D)
