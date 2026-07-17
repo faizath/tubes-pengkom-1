@@ -1,0 +1,27 @@
+# The image builds its own .venv via pdm; copying the host one would clobber it
+# with paths that only exist on the host.
+.venv/
+venv/
+__pypackages__/
+.pdm-python
+
+# Secrets are passed at runtime (--env-file / CapRover env), never baked in.
+.env
+
+__pycache__/
+*.py[cod]
+*.swp
+
+.git/
+.gitignore
+.omc/
+.claude/
+
+# Local database and generated static files; the container makes its own.
+db.sqlite3
+/static/
+
+# Docs and demo assets not needed at runtime
+*.md
+*.gif
+*.png
