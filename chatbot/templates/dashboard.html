@@ -6,15 +6,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>Dashboard - Chatbot</title>
 
+    <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml" />
+
     <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
 
-    <link href="https://demos.creative-tim.com/soft-ui-dashboard/assets/css/nucleo-icons.css" rel="stylesheet" />
-    <link href="https://demos.creative-tim.com/soft-ui-dashboard/assets/css/nucleo-svg.css" rel="stylesheet" />
+    <!-- Nucleo is deliberately absent: its webfont is corrupt in the upstream
+         soft-ui-dashboard repo (bad WOFF2 header, identical bytes on jsDelivr
+         and raw.githubusercontent), so it cannot decode from any source. The
+         four icons it provided are Font Awesome ones below instead. -->
 
-    <script src="https://kit.fontawesome.com/42d5adcbca.js" crossorigin="anonymous"></script>
-    <link href="https://demos.creative-tim.com/soft-ui-dashboard/assets/css/nucleo-svg.css" rel="stylesheet" />
+    <!-- The old Font Awesome kit belonged to Creative Tim and 403s for anyone
+         else. v4-shims keeps the legacy "fa fa-user" class names working. -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/v4-shims.min.css" rel="stylesheet" />
 
-    <link id="pagestyle" href="https://demos.creative-tim.com/soft-ui-dashboard/assets/css/soft-ui-dashboard.min.css?v=1.0.6" rel="stylesheet" />
+    <link id="pagestyle" href="https://cdn.jsdelivr.net/gh/creativetimofficial/soft-ui-dashboard@main/assets/css/soft-ui-dashboard.min.css?v=1.0.6" rel="stylesheet" />
     <link rel="stylesheet" href="{% static 'style.css' %}">
 </head>
 
@@ -73,7 +79,7 @@
                                 </div>
                                 <div class="col-4 text-end">
                                     <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
-                                        <i class="ni ni-money-coins text-lg opacity-10" aria-hidden="true"></i>
+                                        <i class="fa-solid fa-coins text-lg opacity-10" aria-hidden="true"></i>
                                     </div>
                                 </div>
                             </div>
@@ -92,7 +98,7 @@
                                 </div>
                                 <div class="col-4 text-end">
                                     <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
-                                        <i class="ni ni-basket text-lg opacity-10" aria-hidden="true"></i>
+                                        <i class="fa-solid fa-basket-shopping text-lg opacity-10" aria-hidden="true"></i>
                                     </div>
                                 </div>
                             </div>
@@ -111,7 +117,7 @@
                                 </div>
                                 <div class="col-4 text-end">
                                     <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
-                                        <i class="ni ni-credit-card text-lg opacity-10" aria-hidden="true"></i>
+                                        <i class="fa-solid fa-credit-card text-lg opacity-10" aria-hidden="true"></i>
                                     </div>
                                 </div>
                             </div>
@@ -130,7 +136,7 @@
                                 </div>
                                 <div class="col-4 text-end">
                                     <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
-                                        <i class="ni ni-cart text-lg opacity-10" aria-hidden="true"></i>
+                                        <i class="fa-solid fa-cart-shopping text-lg opacity-10" aria-hidden="true"></i>
                                     </div>
                                 </div>
                             </div>
@@ -347,7 +353,27 @@
 
     <script src="https://cdn.jsdelivr.net/gh/creativetimofficial/soft-ui-dashboard@main/assets/js/core/popper.min.js"></script>
     <script src="https://cdn.jsdelivr.net/gh/creativetimofficial/soft-ui-dashboard@main/assets/js/core/bootstrap.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/creativetimofficial/soft-ui-dashboard@main/assets/js/plugins/smooth-scrollbar.min.js"></script>
+    <!-- perfect-scrollbar was missing; soft-ui-dashboard.min.js calls
+         PerfectScrollbar and threw a ReferenceError without it. The
+         smooth-scrollbar line below was previously duplicated. -->
+    <script src="https://cdn.jsdelivr.net/gh/creativetimofficial/soft-ui-dashboard@main/assets/js/plugins/perfect-scrollbar.min.js"></script>
+    <script>
+        // soft-ui-dashboard.min.js guards on getElementsByClassName('navbar-collapse')
+        // but then initialises `.navbar:not(.navbar-expand-lg) .navbar-collapse`.
+        // This page's navbar IS navbar-expand-lg, so that query returns null and
+        // `new PerfectScrollbar(null)` throws, aborting the rest of the script.
+        // Ignore null targets so the remaining initialisation still runs.
+        (function () {
+            var Real = window.PerfectScrollbar;
+            if (!Real) return;
+            function Guarded(element, options) {
+                if (!element) return null;
+                return new Real(element, options);
+            }
+            Guarded.prototype = Real.prototype;
+            window.PerfectScrollbar = Guarded;
+        })();
+    </script>
     <script src="https://cdn.jsdelivr.net/gh/creativetimofficial/soft-ui-dashboard@main/assets/js/plugins/smooth-scrollbar.min.js"></script>
     <script src="https://cdn.jsdelivr.net/gh/creativetimofficial/soft-ui-dashboard@main/assets/js/plugins/chartjs.min.js"></script>
     <script>
