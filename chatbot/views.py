@@ -2,282 +2,12 @@ from django.http import HttpRequest, HttpResponse
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import render
 from .models import ChatbotUser, ChatbotCart, ChatbotSale
+from .config import is_json, rupiah, today_unix
 from hashlib import sha256, sha512
-from telegram.ext.updater import Updater
-from telegram.update import Update
-from telegram.ext.callbackcontext import CallbackContext
-from telegram.ext.commandhandler import CommandHandler
-from telegram.ext.messagehandler import MessageHandler
-from telegram.ext.filters import Filters
-import time as time
-import base64
 import json
 import datetime
 import requests
 import urllib.parse
-
-data = ChatbotUser.objects.filter(username='admin')
-
-SERVICE_NAME = json.loads(data[0].variables)["SERVICE_NAME"]
-SERVICE_HANDLE = json.loads(data[0].variables)["SERVICE_HANDLE"]
-socmed_list = json.loads(data[0].variables)["socmed_list"]
-for i in range(len(socmed_list)):
-   socmed_list[i][1] = socmed_list[i][1].replace("{SERVICE_HANDLE}",SERVICE_HANDLE)
-marketplace_list = json.loads(data[0].variables)["marketplace_list"]
-for i in range(len(marketplace_list)):
-   marketplace_list[i][1] = marketplace_list[i][1].replace("{SERVICE_HANDLE}",SERVICE_HANDLE)
-contact_list = json.loads(data[0].variables)["contact_list"]
-for i in range(len(contact_list)):
-   contact_list[i][1] = contact_list[i][1].replace("{SERVICE_HANDLE}",SERVICE_HANDLE)
-payment_method = json.loads(data[0].variables)["payment_method"]
-TELEGRAM_API_TOKEN = data[0].telegram_token
-API_KEY = data[0].api_key
-item_list = json.loads(data[0].items_json)
-
-def is_json(arr):
-   try:
-      json.loads(arr)
-      return True
-   except:
-      return False
-
-def rupiah(angka):
-   return f"Rp {'{:20,.2f}'.format(angka).replace('.',',').replace(',','.','{:20,.2f}'.format(angka).count(',')).lstrip()}"
-
-TODAY_UNIX = int(time.mktime(datetime.datetime(int(datetime.datetime.now().strftime("%Y")), int(datetime.datetime.now().strftime("%m").lstrip("0")), int(datetime.datetime.now().strftime("%d").lstrip("0"))).timetuple()))
-
-updater = Updater(TELEGRAM_API_TOKEN,use_context=True)
-
-def start(update: Update, context: CallbackContext):
-   query = ChatbotCart.objects.filter(username=update.message.chat_id)
-   if len(query) == 0:
-      new_user = ChatbotCart(username=update.message.chat_id,items=[])
-      new_user.save()
-   update.message.reply_text(
-      f"Hi! Welcome to {SERVICE_NAME}.\n\
-      Type /store to check our marketplace\n\
-      Type /stock to check our products stocks\n\
-      Type /socmed to check our social media\n\
-      Type /contact to contact us\n\
-      Type /order to order our product\n\
-      Type /cart to view your shopping cart\n\
-      Type /clearcart to empty your shopping cart\n\
-      Type /checkout to checkout yout shopping cart")
-
-def help(update: Update, context: CallbackContext):
-   query = ChatbotCart.objects.filter(username=update.message.chat_id)
-   if len(query) == 0:
-      new_user = ChatbotCart(username=update.message.chat_id,items=[])
-      new_user.save()
-   update.message.reply_text("""Available Commands :-
-   /store - To check our marketplace
-   /stock - To check our products stocks
-   /socmed - To check our social media
-   /contact - To contact us
-   /order - To order our product
-   /cart - To view your shopping cart
-   /clearcart - To empty your shopping cart
-   /checkout - To checkout yout shopping cart""")
-
-def store(update: Update, context: CallbackContext):
-   query = ChatbotCart.objects.filter(username=update.message.chat_id)
-   if len(query) == 0:
-      new_user = ChatbotCart(username=update.message.chat_id,items=[])
-      new_user.save()
-   store_text = "Checkout our marketplace!"
-   for i in range(len(marketplace_list)):
-      store_text += f"\n\n{marketplace_list[i][0]}\n{marketplace_list[i][1]}\n{marketplace_list[i][2]}"
-   update.message.reply_text(store_text)
-
-def stock(update: Update, context: CallbackContext):
-   query = ChatbotCart.objects.filter(username=update.message.chat_id)
-   data_stock = ChatbotUser.objects.filter(username='admin')
-   item_stock = json.loads(data_stock[0].items_json)
-   if len(query) == 0:
-      new_user = ChatbotCart(username=update.message.chat_id,items=[])
-      new_user.save()
-   stock_text = "Here is the list of our current items availability"
-   for i in range(len(item_stock)):
-      stock_text += f"\n{item_stock[i][0]}: {item_stock[i][1]}"
-   update.message.reply_text(stock_text)
-
-def socmed(update: Update, context: CallbackContext):
-   query = ChatbotCart.objects.filter(username=update.message.chat_id)
-   if len(query) == 0:
-      new_user = ChatbotCart(username=update.message.chat_id,items=[])
-      new_user.save()
-   socmed_text = ""
-   for i in range(len(socmed_list)):
-      socmed_text += f"\n{socmed_list[i][0]}: {socmed_list[i][1]}"
-   update.message.reply_text(socmed_text)
-
-def contact(update: Update, context: CallbackContext):
-   query = ChatbotCart.objects.filter(username=update.message.chat_id)
-   if len(query) == 0:
-      new_user = ChatbotCart(username=update.message.chat_id,items=[])
-      new_user.save()
-   contact_text = ""
-   for i in range(len(contact_list)):
-      contact_text += f"\n{contact_list[i][0]}: {contact_list[i][1]}"
-   update.message.reply_text(contact_text)
-
-def order(update: Update, context: CallbackContext):
-   query = ChatbotCart.objects.filter(username=update.message.chat_id)
-   if len(query) == 0:
-      new_user = ChatbotCart(username=update.message.chat_id,items=[])
-      new_user.save()
-   order_text =""
-   update.message.reply_text(f"Which product do you want to order?")
-   for i in range(len(item_list)):
-      order_text += f"\n{str(i+1)}. {item_list[i][0]} ---> {rupiah(item_list[i][2])}"
-   update.message.reply_text(order_text)
-   order_text2 =""
-   for i in range(len(item_list)):
-      order_text2 += f"\nType /buy {str(i+1)} to add {item_list[i][0]} to your cart."
-   update.message.reply_text(order_text2)
-
-def buy(update: Update, context: CallbackContext):
-   query = ChatbotCart.objects.filter(username=update.message.chat_id)
-   if len(query) == 0:
-      new_user = ChatbotCart(username=update.message.chat_id,items=[])
-      new_user.save()
-   try:
-      if item_list[int(context.args[0]) - 1][1]<=0:
-         update.message.reply_text(str(item_list[int(context.args[0]) - 1][0])+"is currently out of stock.\n\
-      We are sure we are going to restock.\n\
-      Please be patient.")
-      else:
-         updatecart = ChatbotCart.objects.get(username=update.message.chat_id)
-         jsoncart = json.loads(updatecart.items)
-         if len(jsoncart) == 0:
-            jsoncart.append([item_list[int(context.args[0]) - 1][3],item_list[int(context.args[0]) - 1][0],1,item_list[int(context.args[0]) - 1][2]])
-            updatecart.items = json.dumps(jsoncart)
-            updatecart.save()
-         else:
-            existing_selected_item = [0,0]
-            for i in range(len(jsoncart)):
-               if jsoncart[i][0] == item_list[int(context.args[0]) - 1][3]:
-                  existing_selected_item[0] += 1
-                  existing_selected_item[1] = i
-            if existing_selected_item[0] > 0:
-               jsoncart[existing_selected_item[1]][2] += 1
-               updatecart.items = json.dumps(jsoncart)
-               updatecart.save()
-            else:
-               jsoncart.append([item_list[int(context.args[0]) - 1][3],item_list[int(context.args[0]) - 1][0],1,item_list[int(context.args[0]) - 1][2]])
-               updatecart.items = json.dumps(jsoncart)
-               updatecart.save()
-         update.message.reply_text(f"{item_list[int(context.args[0]) - 1][0]} added to your cart.")
-   except Exception as error:
-      buy_error = ""
-      for i in range(len(item_list)):
-         buy_error += f"\nType /buy {str(i+1)} to order {item_list[i][0]}."
-      update.message.reply_text(buy_error)
-
-def cart(update: Update, context: CallbackContext):
-   query = ChatbotCart.objects.filter(username=update.message.chat_id)
-   if len(query) == 0:
-      new_user = ChatbotCart(username=update.message.chat_id,items=[])
-      new_user.save()
-      output = "Your cart is empty, use /order to buy something."
-   else:
-      carts = json.loads(query[0].items)
-      if len(carts) == 0:
-         output = "Your cart is empty, use /order to buy something."
-      else:
-         output = ""
-         total_price = 0
-         total_items = 0
-         for i in range(len(carts)):
-            output += f"{carts[i][1]} x {carts[i][2]} per {rupiah(carts[i][3])} = {rupiah(carts[i][2]*carts[i][3])}\n"
-            total_price += carts[i][2]*carts[i][3]
-            total_items += carts[i][2]
-         output += f"Subtotal ({total_items} item{'s' if total_items > 1 else ''}): {rupiah(total_price)}"
-   update.message.reply_text(output)
-
-def clearcart(update: Update, context: CallbackContext):
-   query = ChatbotCart.objects.filter(username=update.message.chat_id)
-   if len(query) == 0:
-      new_user = ChatbotCart(username=update.message.chat_id,items=[])
-      new_user.save()
-      output = "Your cart is already empty."
-   else:
-      carts = json.loads(query[0].items)
-      if len(carts) == 0:
-         output = "Your cart is already empty."
-      else:
-         emptycart = ChatbotCart.objects.get(username=update.message.chat_id)
-         emptycart.items = json.dumps([])
-         emptycart.save()
-         output = "Your cart is cleared."
-   update.message.reply_text(output)
-
-def checkout(update: Update, context: CallbackContext):
-   query = ChatbotCart.objects.filter(username=update.message.chat_id)
-   if len(query) == 0:
-      new_user = ChatbotCart(username=update.message.chat_id,items=[])
-      new_user.save()
-      update.message.reply_text("Your cart is empty, use /order to buy something.")
-   else:
-      data_stock = ChatbotUser.objects.get(username='admin')
-      data_cart = ChatbotCart.objects.get(username=update.message.chat_id)
-      carts = json.loads(query[0].items)
-      if len(carts) == 0:
-         update.message.reply_text("Your cart is empty, use /order to buy something.")
-      else:
-         output = "Order Summary\n"
-         notify_message = f"There is a new checkout from user {update.message.chat_id}\n{datetime.datetime.now()} {datetime.datetime.now().strftime('%z')}\n"
-         total_price = 0
-         total_items = 0
-         for i in range(len(carts)):
-            output += f"{carts[i][1]} x {carts[i][2]} per {rupiah(carts[i][3])} = {rupiah(carts[i][2]*carts[i][3])}\n"
-            notify_message += f"{carts[i][1]} x {carts[i][2]} per {rupiah(carts[i][3])} = {rupiah(carts[i][2]*carts[i][3])}\n"
-            total_price += carts[i][2]*carts[i][3]
-            total_items += carts[i][2]
-         output += f"Subtotal ({total_items} item{'s' if total_items > 1 else ''}): {rupiah(total_price)}\n"
-         notify_message += f"Subtotal ({total_items} item{'s' if total_items > 1 else ''}): {rupiah(total_price)}\n"
-         output += "\nHere are the payment methods that you can choose"
-         for i in range(len(payment_method)):
-            output += f"\n{payment_method[i][0]} ---> {payment_method[i][1]}"
-         output += "\n\nDon't forget to send your payment proof for us to confirm.\nDon't hesitate to contact us through /contact if you have any questions."
-         update.message.reply_text(output)
-         data_sales = ChatbotSale(username=update.message.chat_id,sales=json.dumps(carts),date=TODAY_UNIX)
-         data_sales.save()
-         notify_target = json.loads(data_stock.notify_id)
-         for i in notify_target:
-            fetch = requests.get(f'https://api.telegram.org/bot{TELEGRAM_API_TOKEN}/sendMessage?chat_id={i}&text={urllib.parse.quote(notify_message)}')
-         item_stock = json.loads(data_stock.items_json)
-         item_cart = json.loads(data_cart.items)
-         for i in range(len(item_cart)):
-            for j in range(len(item_stock)):
-               if item_cart[i][0] == item_stock[j][3]:
-                  item_stock[j][1] -= item_cart[i][2]
-         data_stock.items_json = json.dumps(item_stock)
-         data_stock.save()
-         update.message.reply_text("Proccessing your purchase . . .")
-         time.sleep(5)
-         data_cart.items = json.dumps([])
-         data_cart.save()
-         update.message.reply_text(f'Payment has been confirmed. Thankyou for ordering!')
-def unknown(update: Update, context: CallbackContext):
-   update.message.reply_text(
-      "Sorry '%s' is not a valid command\nType /help to check available commands" % update.message.text)
-
-updater.dispatcher.add_handler(CommandHandler('start', start))
-updater.dispatcher.add_handler(CommandHandler('help', help))
-updater.dispatcher.add_handler(CommandHandler('store', store))
-updater.dispatcher.add_handler(CommandHandler('stock', stock))
-updater.dispatcher.add_handler(CommandHandler('socmed', socmed))
-updater.dispatcher.add_handler(CommandHandler('contact', contact))
-updater.dispatcher.add_handler(CommandHandler('order', order))
-updater.dispatcher.add_handler(CommandHandler('buy', buy))
-updater.dispatcher.add_handler(CommandHandler('cart', cart))
-updater.dispatcher.add_handler(CommandHandler('clearcart', clearcart))
-updater.dispatcher.add_handler(CommandHandler('checkout', checkout))
-updater.dispatcher.add_handler(MessageHandler(Filters.text, unknown))
-updater.dispatcher.add_handler(MessageHandler(Filters.command, unknown))
-
-updater.start_polling()
 
 def index(request):
    return HttpResponse("200 OK")
@@ -285,7 +15,7 @@ def index(request):
 def api(request):
    try:
       data_admin = ChatbotUser.objects.get(username='admin')
-      if sha256(request.GET['key'].encode('utf-8')).hexdigest() == sha256(API_KEY.encode('utf-8')).hexdigest():
+      if sha256(request.GET['key'].encode('utf-8')).hexdigest() == sha256(data_admin.api_key.encode('utf-8')).hexdigest():
          if request.GET.get('type') and request.GET.get('data'):
             if request.GET["type"] == "request":
                if request.GET["data"] == "variables":
@@ -306,7 +36,7 @@ def api(request):
                elif request.GET["data"] == "sendnotify" and request.GET.get('value'):
                   notify_target = json.loads(data_admin.notify_id)
                   for i in notify_target:
-                     fetch = requests.get(f'https://api.telegram.org/bot{TELEGRAM_API_TOKEN}/sendMessage?chat_id={i}&text={urllib.parse.quote(request.GET["value"])}')
+                     fetch = requests.get(f'https://api.telegram.org/bot{data_admin.telegram_token}/sendMessage?chat_id={i}&text={urllib.parse.quote(request.GET["value"])}')
                else:
                   return HttpResponse(status=400)
             elif request.GET["type"] == "update" and request.GET.get('value'):
@@ -344,8 +74,8 @@ def api(request):
          return HttpResponse("Invalid key")
    except:
       return HttpResponse(status=400)
-   
-   
+
+
 
 def admin(request):
    if request.session.get('user') and request.session.get('session'):
@@ -360,7 +90,7 @@ def admin(request):
       return render(request,("admin.html"))
 
 def dashboard(request):
-   global TODAY_UNIX
+   TODAY_UNIX = today_unix()
    if request.GET.get('logout') and request.GET['logout'] == "1":
       request.session['user'] = ""
       request.session['session'] = ""
@@ -386,7 +116,7 @@ def dashboard(request):
                for j in range(len(sales_obj)):
                   today_income += sales_obj[j][2]*sales_obj[j][3]
                   today_sales += sales_obj[j][2]
-         if len(total_data_sales) > 0: 
+         if len(total_data_sales) > 0:
             for i in range(len(total_data_sales)):
                sales_obj = json.loads(total_data_sales[i].sales)
                for j in range(len(sales_obj)):
@@ -418,7 +148,7 @@ def dashboard(request):
          if len(total_revenue) == 6:
             total_revenue = f"Rp{total_revenue[0:3]}K"
          else:
-            total_revenue = f"Rp{total_revenue[0:-6]}M" 
+            total_revenue = f"Rp{total_revenue[0:-6]}M"
          return render(request,("dashboard.html"),{
             "username":request.session['user'],
             "source_code":SOURCE_CODE,
