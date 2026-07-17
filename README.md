@@ -39,6 +39,20 @@ pdm run python manage.py migrate
 pdm run python manage.py runserver
 ```
 
+### Configuration
+
+| Env var | Default | Notes |
+| --- | --- | --- |
+| `DJANGO_SECRET_KEY` | *(none)* | Required whenever `DJANGO_DEBUG` is off. With debug on, a random key is generated per start, so sessions reset on restart. |
+| `DJANGO_DEBUG` | `false` | Accepts `1`/`true`/`yes`/`on`. Never enable it in production. |
+
+Generate a secret key with:
+```
+pdm run python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+
+Set both in your CapRover app's environment. With debug off, static files are served by whitenoise from a manifest, so `collectstatic` must run before the server starts — `runserver.sh` already does this.
+
 The Telegram bot polls in its own process, so start it alongside the web server:
 ```
 pdm run python manage.py runbot
