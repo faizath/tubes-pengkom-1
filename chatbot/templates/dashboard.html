@@ -10,17 +10,21 @@
 
     <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
 
-    <!-- Nucleo is deliberately absent: its webfont is corrupt in the upstream
-         soft-ui-dashboard repo (bad WOFF2 header, identical bytes on jsDelivr
-         and raw.githubusercontent), so it cannot decode from any source. The
-         four icons it provided are Font Awesome ones below instead. -->
+    <!-- soft-ui-dashboard v1.0.6, vendored under static/soft-ui/ and pinned to
+         the version this template was written against (hence the old ?v=1.0.6).
+         Do not "upgrade" to @main: it renames --bs-font-sans-serif from
+         Open Sans to Inter, which this page never loads, so the body falls back
+         to the browser's default serif -- and its nucleo webfont is corrupt. -->
+    <link href="{% static 'soft-ui/css/nucleo-icons.css' %}" rel="stylesheet" />
+    <link href="{% static 'soft-ui/css/nucleo-svg.css' %}" rel="stylesheet" />
 
-    <!-- The old Font Awesome kit belonged to Creative Tim and 403s for anyone
-         else. v4-shims keeps the legacy "fa fa-user" class names working. -->
+    <!-- Font Awesome is not part of soft-ui, so it stays on a CDN. The original
+         kit URL belonged to Creative Tim and 403s for anyone else; v4-shims
+         keeps the legacy "fa fa-user" class names working. -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/v4-shims.min.css" rel="stylesheet" />
 
-    <link id="pagestyle" href="https://cdn.jsdelivr.net/gh/creativetimofficial/soft-ui-dashboard@main/assets/css/soft-ui-dashboard.min.css?v=1.0.6" rel="stylesheet" />
+    <link id="pagestyle" href="{% static 'soft-ui/css/soft-ui-dashboard.min.css' %}" rel="stylesheet" />
     <link rel="stylesheet" href="{% static 'style.css' %}">
 </head>
 
@@ -79,7 +83,7 @@
                                 </div>
                                 <div class="col-4 text-end">
                                     <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
-                                        <i class="fa-solid fa-coins text-lg opacity-10" aria-hidden="true"></i>
+                                        <i class="ni ni-money-coins text-lg opacity-10" aria-hidden="true"></i>
                                     </div>
                                 </div>
                             </div>
@@ -98,7 +102,7 @@
                                 </div>
                                 <div class="col-4 text-end">
                                     <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
-                                        <i class="fa-solid fa-basket-shopping text-lg opacity-10" aria-hidden="true"></i>
+                                        <i class="ni ni-basket text-lg opacity-10" aria-hidden="true"></i>
                                     </div>
                                 </div>
                             </div>
@@ -117,7 +121,7 @@
                                 </div>
                                 <div class="col-4 text-end">
                                     <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
-                                        <i class="fa-solid fa-credit-card text-lg opacity-10" aria-hidden="true"></i>
+                                        <i class="ni ni-credit-card text-lg opacity-10" aria-hidden="true"></i>
                                     </div>
                                 </div>
                             </div>
@@ -136,7 +140,7 @@
                                 </div>
                                 <div class="col-4 text-end">
                                     <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
-                                        <i class="fa-solid fa-cart-shopping text-lg opacity-10" aria-hidden="true"></i>
+                                        <i class="ni ni-cart text-lg opacity-10" aria-hidden="true"></i>
                                     </div>
                                 </div>
                             </div>
@@ -351,12 +355,12 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/gh/creativetimofficial/soft-ui-dashboard@main/assets/js/core/popper.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/creativetimofficial/soft-ui-dashboard@main/assets/js/core/bootstrap.min.js"></script>
+    <script src="{% static 'soft-ui/js/core/popper.min.js' %}"></script>
+    <script src="{% static 'soft-ui/js/core/bootstrap.min.js' %}"></script>
     <!-- perfect-scrollbar was missing; soft-ui-dashboard.min.js calls
          PerfectScrollbar and threw a ReferenceError without it. The
          smooth-scrollbar line below was previously duplicated. -->
-    <script src="https://cdn.jsdelivr.net/gh/creativetimofficial/soft-ui-dashboard@main/assets/js/plugins/perfect-scrollbar.min.js"></script>
+    <script src="{% static 'soft-ui/js/plugins/perfect-scrollbar.min.js' %}"></script>
     <script>
         // soft-ui-dashboard.min.js guards on getElementsByClassName('navbar-collapse')
         // but then initialises `.navbar:not(.navbar-expand-lg) .navbar-collapse`.
@@ -374,8 +378,8 @@
             window.PerfectScrollbar = Guarded;
         })();
     </script>
-    <script src="https://cdn.jsdelivr.net/gh/creativetimofficial/soft-ui-dashboard@main/assets/js/plugins/smooth-scrollbar.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/creativetimofficial/soft-ui-dashboard@main/assets/js/plugins/chartjs.min.js"></script>
+    <script src="{% static 'soft-ui/js/plugins/smooth-scrollbar.min.js' %}"></script>
+    <script src="{% static 'soft-ui/js/plugins/chartjs.min.js' %}"></script>
     <script>
         var ctx = document.getElementById("chart-bars").getContext("2d");
     
@@ -545,7 +549,7 @@
     </script>
     
     <script async defer src="https://buttons.github.io/buttons.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/creativetimofficial/soft-ui-dashboard@main/assets/js/soft-ui-dashboard.min.js"></script>
+    <script src="{% static 'soft-ui/js/soft-ui-dashboard.min.js' %}"></script>
 </body>
 
 </html>
