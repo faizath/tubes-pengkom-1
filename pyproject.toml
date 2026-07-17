@@ -1,0 +1,25 @@
+[project]
+name = "chatbot-simulation"
+version = "0.1.0"
+description = "Telegram storefront chatbot with a Django admin dashboard"
+authors = [
+    {name = "faizath"},
+]
+requires-python = ">=3.13,<3.14"
+readme = "README.md"
+dependencies = [
+    "django>=6.0.7",
+    "python-telegram-bot>=22.8",
+    "requests>=2.34.2",
+    "whitenoise>=6.12.0",
+    "gunicorn>=26.0.0",
+]
+
+[tool.pdm]
+distribution = false
+
+[tool.pdm.scripts]
+bot = "python manage.py runbot"
+web = "gunicorn chatbot.wsgi --bind=0.0.0.0:8000"
+migrate = "python manage.py migrate"
+check = "python manage.py check"
