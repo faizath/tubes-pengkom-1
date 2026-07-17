@@ -1,0 +1,48 @@
+x-app: &app
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: chatbot-simulation:latest
+  env_file:
+    # format: raw disables compose's $-interpolation. Without it a '$' in a
+    # value (e.g. inside DJANGO_SECRET_KEY) is expanded as a variable and
+    # silently truncates the secret.
+    - path: .env
+      format: raw
+  environment:
+    # Keep the database on the shared volume so it survives a rebuild.
+    DJANGO_DB_PATH: /usr/src/app/data/db.sqlite3
+  volumes:
+    - db:/usr/src/app/data
+
+services:
+  web:
+    <<: *app
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py collectstatic --noinput &&
+             gunicorn chatbot.wsgi --bind=0.0.0.0:80"
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+    healthcheck:
+      # No curl in the image, so probe with the interpreter that is there.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:80/')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  bot:
+    <<: *app
+    command: python manage.py runbot
+    depends_on:
+      # Wait for web, which owns migrate -- runbot queries the DB on startup.
+      web:
+        condition: service_healthy
+    # runbot exits if the admin row or token is missing; on-failure retries
+    # transient Telegram errors without hiding a genuine config mistake.
+    restart: on-failure
+
+volumes:
+  db:
