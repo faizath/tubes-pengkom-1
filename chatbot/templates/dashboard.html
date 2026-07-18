@@ -395,7 +395,9 @@
               borderSkipped: false,
               backgroundColor: "#fff",
               data: {{ weekly_sales }},
-              maxBarThickness: 6
+              maxBarThickness: 6,
+              // Zero-height bars draw nothing; a 2px floor keeps an empty week visible.
+              minBarLength: 2
             }, ],
           },
           options: {
@@ -412,6 +414,13 @@
             },
             scales: {
               y: {
+                // Chart.js 3 reads suggestedMin/suggestedMax off the scale, not off ticks.
+                // They sat under ticks (v2 syntax) and were silently ignored, so an empty
+                // week auto-scaled to 0-1 and printed 0.4 / 0.8. The old suggestedMax of 500
+                // came from Creative Tim's demo data and would flatten this project's
+                // ~20-a-day bars into the axis.
+                suggestedMin: 0,
+                suggestedMax: 10,
                 grid: {
                   drawBorder: false,
                   display: false,
@@ -419,9 +428,8 @@
                   drawTicks: false,
                 },
                 ticks: {
-                  suggestedMin: 0,
-                  suggestedMax: 500,
                   beginAtZero: true,
+                  precision: 0,
                   padding: 15,
                   font: {
                     size: 14,
