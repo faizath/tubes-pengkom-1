@@ -21,8 +21,6 @@ from . import views
 urlpatterns = [
     path('', views.index, name='index'),
     path('api/', views.api, name='api'),
-    path('admin/', views.admin, name='admin'),
     path('dashboard/', views.dashboard, name='dashboard'),
-    path('database/', views.database, name='database'),
     path('administrator/', admin.site.urls)
 ]
