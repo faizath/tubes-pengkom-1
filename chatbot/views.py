@@ -1,6 +1,7 @@
 from django.http import HttpRequest, HttpResponse
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import render
+from django.views.decorators.csrf import csrf_exempt
 from .models import ChatbotUser, ChatbotCart, ChatbotSale
 from .config import is_json, rupiah, today_unix
 from hashlib import sha256, sha512
@@ -12,68 +13,100 @@ import urllib.parse
 def index(request):
    return render(request,("landing.html"))
 
+# Which HTTP verb each (type, data) operation must use. Reads are GET, the
+# notification dispatch has side effects and is non-idempotent so it is POST,
+# and the field updates are PUT. Anything not listed is an unknown operation.
+API_METHODS = {
+   ("request", "variables"): "GET",
+   ("request", "items"): "GET",
+   ("request", "notify"): "GET",
+   ("request", "cart"): "GET",
+   ("request", "sendnotify"): "POST",
+   ("update", "telegram"): "PUT",
+   ("update", "notify"): "PUT",
+   ("update", "cart"): "PUT",
+}
+
+def _method_not_allowed(allowed):
+   response = HttpResponse(status=405)
+   response['Allow'] = allowed
+   return response
+
+# Key-authenticated machine endpoint: CSRF tokens do not apply, and without this
+# the non-GET operations would be rejected by CsrfViewMiddleware with a 403.
+@csrf_exempt
 def api(request):
+   data_admin = ChatbotUser.objects.get(username='admin')
+
+   if sha256(request.GET.get('key', '').encode('utf-8')).hexdigest() != sha256((data_admin.api_key or '').encode('utf-8')).hexdigest():
+      return HttpResponse("Invalid key", status=401)
+
+   op = (request.GET.get('type'), request.GET.get('data'))
+   if op not in API_METHODS:
+      return HttpResponse(status=400)
+
+   allowed = API_METHODS[op]
+   if request.method != allowed:
+      return _method_not_allowed(allowed)
+
+   op_type, op_data = op
    try:
-      data_admin = ChatbotUser.objects.get(username='admin')
-      if sha256(request.GET['key'].encode('utf-8')).hexdigest() == sha256(data_admin.api_key.encode('utf-8')).hexdigest():
-         if request.GET.get('type') and request.GET.get('data'):
-            if request.GET["type"] == "request":
-               if request.GET["data"] == "variables":
-                  return HttpResponse(data_admin.variables)
-               elif request.GET["data"] == "items":
-                  return HttpResponse(data_admin.items_json)
-               elif request.GET["data"] == "notify":
-                  return HttpResponse(data_admin.notify_id)
-               elif request.GET["data"] == "cart" and request.GET.get('value'):
-                  data_cart = ChatbotCart.objects.filter(username=request.GET["value"])
-                  if len(data_cart) == 0:
-                     new_user = ChatbotCart(username=request.GET["value"],items=[])
-                     new_user.save()
-                     output = "[]"
-                  else:
-                     output = data_cart[0].items
-                  return HttpResponse(output)
-               elif request.GET["data"] == "sendnotify" and request.GET.get('value'):
-                  notify_target = json.loads(data_admin.notify_id)
-                  for i in notify_target:
-                     fetch = requests.get(f'https://api.telegram.org/bot{data_admin.telegram_token}/sendMessage?chat_id={i}&text={urllib.parse.quote(request.GET["value"])}')
-               else:
-                  return HttpResponse(status=400)
-            elif request.GET["type"] == "update" and request.GET.get('value'):
-               if request.GET["data"] == "telegram":
-                  data_admin.telegram_token = request.GET["value"]
-                  data_admin.save()
-                  return HttpResponse("Success")
-               elif request.GET["data"] == "notify":
-                  if is_json(request.GET["value"]):
-                     data_admin.notify_id = request.GET["value"]
-                     data_admin.save()
-                     return HttpResponse("Success")
-                  else:
-                     return HttpResponse(status=400)
-               elif request.GET["data"] == "cart" and request.GET.get('username'):
-                  if is_json(request.GET["value"]):
-                     data_cart = ChatbotCart.objects.filter(username=request.GET["username"])
-                     if len(data_cart) == 0:
-                        new_user = ChatbotCart(username=request.GET["username"],items=request.GET["value"])
-                        new_user.save()
-                     else:
-                        update_cart = ChatbotCart.objects.get(username=request.GET["username"])
-                        update_cart.items = request.GET["value"]
-                        update_cart.save()
-                     return HttpResponse("Success")
-                  else:
-                     return HttpResponse(status=400)
-               else:
-                  return HttpResponse(status=400)
+      if op_type == "request":
+         if op_data == "variables":
+            return HttpResponse(data_admin.variables)
+         elif op_data == "items":
+            return HttpResponse(data_admin.items_json)
+         elif op_data == "notify":
+            return HttpResponse(data_admin.notify_id)
+         elif op_data == "cart":
+            if not request.GET.get('value'):
+               return HttpResponse(status=400)
+            data_cart = ChatbotCart.objects.filter(username=request.GET["value"])
+            if len(data_cart) == 0:
+               new_user = ChatbotCart(username=request.GET["value"],items=[])
+               new_user.save()
+               output = "[]"
+            else:
+               output = data_cart[0].items
+            return HttpResponse(output)
+         elif op_data == "sendnotify":
+            if not request.GET.get('value'):
+               return HttpResponse(status=400)
+            notify_target = json.loads(data_admin.notify_id)
+            for i in notify_target:
+               fetch = requests.get(f'https://api.telegram.org/bot{data_admin.telegram_token}/sendMessage?chat_id={i}&text={urllib.parse.quote(request.GET["value"])}')
+            return HttpResponse("Success")
+      elif op_type == "update":
+         if not request.GET.get('value'):
+            return HttpResponse(status=400)
+         if op_data == "telegram":
+            data_admin.telegram_token = request.GET["value"]
+            data_admin.save()
+            return HttpResponse("Success")
+         elif op_data == "notify":
+            if is_json(request.GET["value"]):
+               data_admin.notify_id = request.GET["value"]
+               data_admin.save()
+               return HttpResponse("Success")
             else:
                return HttpResponse(status=400)
-         else:
-            return HttpResponse(status=404)
-      else:
-         return HttpResponse("Invalid key")
-   except:
-      return HttpResponse(status=400)
+         elif op_data == "cart":
+            if not request.GET.get('username'):
+               return HttpResponse(status=400)
+            if is_json(request.GET["value"]):
+               data_cart = ChatbotCart.objects.filter(username=request.GET["username"])
+               if len(data_cart) == 0:
+                  new_user = ChatbotCart(username=request.GET["username"],items=request.GET["value"])
+                  new_user.save()
+               else:
+                  update_cart = ChatbotCart.objects.get(username=request.GET["username"])
+                  update_cart.items = request.GET["value"]
+                  update_cart.save()
+               return HttpResponse("Success")
+            else:
+               return HttpResponse(status=400)
+   except Exception:
+      return HttpResponse(status=500)
 
 
 
