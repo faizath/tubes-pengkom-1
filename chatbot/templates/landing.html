@@ -1,0 +1,272 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Chatbot - Telegram commerce bot with an analytics dashboard</title>
+
+    <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml" />
+
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
+
+    <!-- Same vendored soft-ui-dashboard v1.0.6 assets the dashboard loads, so the
+         landing page and /dashboard/ read as one product. -->
+    <link href="{% static 'soft-ui/css/nucleo-icons.css' %}" rel="stylesheet" />
+    <link href="{% static 'soft-ui/css/nucleo-svg.css' %}" rel="stylesheet" />
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+
+    <link id="pagestyle" href="{% static 'soft-ui/css/soft-ui-dashboard.min.css' %}" rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+
+<body class="g-sidenav-show bg-gray-100">
+    <main class="main-content position-relative max-height-vh-100 h-100 border-0">
+
+        <!-- Navbar -->
+        <nav class="navbar navbar-main navbar-expand-lg px-0 mx-4 mt-3 shadow-none border-radius-xl" id="navbarBlur" navbar-scroll="true">
+            <div class="container-fluid py-1 px-3">
+                <a class="navbar-brand font-weight-bolder text-dark mb-0" href="/">
+                    <i class="ni ni-chat-round text-primary me-1"></i> Chatbot
+                </a>
+                <ul class="navbar-nav flex-row ms-auto align-items-center">
+                    <li class="nav-item d-none d-sm-flex align-items-center">
+                        <a class="btn btn-outline-primary btn-sm mb-0 me-3" target="_blank" href="https://github.com/faizath/chatbot-simulation">Source Code</a>
+                    </li>
+                    <li class="nav-item d-flex align-items-center">
+                        <a class="btn bg-gradient-primary btn-sm mb-0" href="/dashboard/">Open Dashboard</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Hero -->
+        <section class="container-fluid px-4">
+            <div class="landing-hero row align-items-center py-lg-5 py-4">
+                <div class="col-lg-6 mb-5 mb-lg-0">
+                    <span class="badge bg-gradient-primary text-white mb-3">Telegram commerce, simulated</span>
+                    <h1 class="font-weight-bolder mb-3">A chatbot that sells, and a dashboard that keeps score.</h1>
+                    <p class="text-lg text-secondary mb-4 pe-lg-5">A Telegram bot handles carts, items, and payments while every sale lands in a live analytics dashboard.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn bg-gradient-primary mb-0" href="/dashboard/">Open Dashboard</a>
+                        <a class="btn btn-outline-dark mb-0" target="_blank" href="https://github.com/faizath/chatbot-simulation">Source Code</a>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <!-- Real soft-ui stat cards (the dashboard's own component), not a mock
+                         screenshot. Figures are illustrative. -->
+                    <div class="row g-3 ps-lg-4">
+                        <div class="col-sm-6">
+                            <div class="card">
+                                <div class="card-body p-3">
+                                    <div class="row">
+                                        <div class="col-8">
+                                            <div class="numbers">
+                                                <p class="text-sm mb-0 text-capitalize font-weight-bold">Total Income</p>
+                                                <h5 class="font-weight-bolder mb-0">Rp 122.700.000</h5>
+                                                <span class="text-xs text-secondary">Sample data</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-4 text-end">
+                                            <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                                                <i class="ni ni-money-coins text-lg opacity-10" aria-hidden="true"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="card">
+                                <div class="card-body p-3">
+                                    <div class="row">
+                                        <div class="col-8">
+                                            <div class="numbers">
+                                                <p class="text-sm mb-0 text-capitalize font-weight-bold">Total Sales</p>
+                                                <h5 class="font-weight-bolder mb-0">26</h5>
+                                                <span class="text-xs text-secondary">Sample data</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-4 text-end">
+                                            <div class="icon icon-shape bg-gradient-info shadow text-center border-radius-md">
+                                                <i class="ni ni-cart text-lg opacity-10" aria-hidden="true"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="card landing-preview-wide">
+                                <div class="card-body p-4 position-relative">
+                                    <h6 class="text-white mb-1">Weekly Revenue Overview</h6>
+                                    <p class="text-white text-sm opacity-8 mb-0">Every order the bot closes updates the charts in real time.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section class="container-fluid px-4 py-5">
+            <div class="row mb-4">
+                <div class="col-lg-7">
+                    <h2 class="font-weight-bolder mb-2">Everything the simulation ships with</h2>
+                    <p class="text-secondary">Four surfaces over one shared database of users, carts, and sales.</p>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="card landing-feature h-100">
+                        <div class="card-body p-4">
+                            <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md mb-3">
+                                <i class="ni ni-send text-lg opacity-10" aria-hidden="true"></i>
+                            </div>
+                            <h5 class="font-weight-bolder">Telegram Bot</h5>
+                            <p class="text-secondary mb-0">Customers browse items, fill a cart, and check out inside Telegram. The bot polls in its own process and writes each order back to the database.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card landing-feature h-100">
+                        <div class="card-body p-4">
+                            <div class="icon icon-shape bg-gradient-info shadow text-center border-radius-md mb-3">
+                                <i class="ni ni-chart-bar-32 text-lg opacity-10" aria-hidden="true"></i>
+                            </div>
+                            <h5 class="font-weight-bolder">Analytics Dashboard</h5>
+                            <p class="text-secondary mb-0">Daily and total income, sales counts, and a seven-day revenue trend, rendered from the same sales the bot records.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card landing-feature h-100">
+                        <div class="card-body p-4">
+                            <div class="icon icon-shape bg-gradient-warning shadow text-center border-radius-md mb-3">
+                                <i class="ni ni-laptop text-lg opacity-10" aria-hidden="true"></i>
+                            </div>
+                            <h5 class="font-weight-bolder">Command-line Interface</h5>
+                            <p class="text-secondary mb-0">The same shop logic runs from a terminal with <code>python cli.py</code>, handy for testing flows without Telegram.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="card landing-feature landing-feature-media h-100">
+                        <div class="card-body p-4 position-relative">
+                            <div class="icon icon-shape bg-gradient-danger shadow text-center border-radius-md mb-3">
+                                <i class="ni ni-app text-lg opacity-10" aria-hidden="true"></i>
+                            </div>
+                            <h5 class="font-weight-bolder text-white">JSON API</h5>
+                            <p class="text-white opacity-9 mb-0">A key-guarded endpoint reads and writes items, carts, and notifications, so the bot and any external client share one source of truth.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How it works -->
+        <section class="container-fluid px-4 py-5">
+            <div class="row mb-4">
+                <div class="col-lg-7">
+                    <h2 class="font-weight-bolder mb-2">How it works</h2>
+                    <p class="text-secondary">From an empty database to a live storefront in three moves.</p>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card landing-step h-100">
+                        <div class="card-body p-4">
+                            <div class="icon icon-shape bg-gradient-dark shadow text-center border-radius-md mb-3">
+                                <i class="ni ni-settings-gear-65 text-lg opacity-10" aria-hidden="true"></i>
+                            </div>
+                            <h5 class="font-weight-bolder">Configure</h5>
+                            <p class="text-secondary mb-0">Create the admin row, add a Telegram token, and list the items your shop sells.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card landing-step h-100">
+                        <div class="card-body p-4">
+                            <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md mb-3">
+                                <i class="ni ni-chat-round text-lg opacity-10" aria-hidden="true"></i>
+                            </div>
+                            <h5 class="font-weight-bolder">Chat</h5>
+                            <p class="text-secondary mb-0">Customers message the bot, build a cart, and pay. Each closed order is saved as a sale.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card landing-step h-100">
+                        <div class="card-body p-4">
+                            <div class="icon icon-shape bg-gradient-info shadow text-center border-radius-md mb-3">
+                                <i class="ni ni-chart-pie-35 text-lg opacity-10" aria-hidden="true"></i>
+                            </div>
+                            <h5 class="font-weight-bolder">Analyze</h5>
+                            <p class="text-secondary mb-0">Open the dashboard to watch income, sales, and the weekly revenue trend update.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tech strip -->
+        <section class="container-fluid px-4 py-5">
+            <div class="card">
+                <div class="card-body py-4">
+                    <p class="text-center text-sm text-secondary text-uppercase font-weight-bold mb-4">Built with</p>
+                    <div class="landing-logos d-flex flex-wrap align-items-center justify-content-center">
+                        <img src="https://cdn.simpleicons.org/django/344E41" alt="Django" height="34">
+                        <img src="https://cdn.simpleicons.org/python/67748e" alt="Python" height="34">
+                        <img src="https://cdn.simpleicons.org/telegram/229ED9" alt="Telegram" height="34">
+                        <img src="https://cdn.simpleicons.org/sqlite/003B57" alt="SQLite" height="34">
+                        <img src="https://cdn.simpleicons.org/bootstrap/7952B3" alt="Bootstrap" height="34">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA + Footer -->
+        <footer class="footer pt-3 pb-4">
+            <div class="container-fluid px-4">
+                <div class="card bg-gradient-primary mb-4">
+                    <div class="card-body p-4 d-lg-flex align-items-center justify-content-between">
+                        <div class="mb-3 mb-lg-0">
+                            <h4 class="text-white font-weight-bolder mb-1">See the numbers move.</h4>
+                            <p class="text-white opacity-9 mb-0">Open the analytics dashboard or read the source.</p>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="btn bg-white text-primary mb-0" href="/dashboard/">Open Dashboard</a>
+                            <a class="btn btn-outline-white text-white mb-0" target="_blank" href="https://github.com/faizath/chatbot-simulation">Source Code</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="row align-items-center justify-content-lg-between">
+                    <div class="col-lg-6 mb-lg-0 mb-2">
+                        <div class="copyright text-center text-sm text-muted text-lg-start">
+                            ©
+                            <script>document.write(new Date().getFullYear())</script>
+                            Chatbot Simulation.
+                            <a href="https://github.com/faizath/chatbot-simulation" class="font-weight-bold" target="_blank">GitHub</a>.
+                            Dashboard template by
+                            <a href="https://www.creative-tim.com" class="font-weight-bold" target="_blank">Creative Tim</a>.
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <ul class="nav nav-footer justify-content-center justify-content-lg-end">
+                            <li class="nav-item"><a href="/dashboard/" class="nav-link text-muted">Dashboard</a></li>
+                            <li class="nav-item"><a href="https://www.creative-tim.com/license" class="nav-link pe-0 text-muted" target="_blank">License</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <script src="{% static 'soft-ui/js/core/popper.min.js' %}"></script>
+    <script src="{% static 'soft-ui/js/core/bootstrap.min.js' %}"></script>
+</body>
+
+</html>

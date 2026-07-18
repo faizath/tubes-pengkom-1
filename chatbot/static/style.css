@@ -96,3 +96,47 @@
 .logout-tooltip:hover .tooltiptext {
   visibility: visible;
 }
+
+/* Landing page (index). Soft-ui utilities cover most of it; these are the few
+   things they don't: a hero that reserves viewport height, hover lift on the
+   feature/step cards, and the two image-backed tiles that carry the highway
+   photo already vendored under static/. */
+
+.landing-hero {
+  min-height: 60vh;
+}
+
+.landing-feature,
+.landing-step {
+  transition: transform 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-feature:hover,
+  .landing-step:hover {
+    transform: translateY(-4px);
+  }
+}
+
+/* Dark image-backed tiles. A gradient scrim over the photo keeps the white
+   soft-ui text at readable contrast. */
+.landing-preview-wide,
+.landing-feature-media {
+  background-image:
+    linear-gradient(310deg, rgba(33, 82, 255, 0.72), rgba(33, 212, 253, 0.55)),
+    url('light-trails-on-highway-at-night.jpeg');
+  background-size: cover;
+  background-position: center;
+  border: none;
+}
+
+.landing-feature-media {
+  background-image:
+    linear-gradient(310deg, rgba(203, 12, 159, 0.82), rgba(114, 22, 224, 0.72)),
+    url('light-trails-on-highway-at-night.jpeg');
+}
+
+.landing-logos img {
+  margin: 12px 24px;
+  opacity: 0.85;
+}

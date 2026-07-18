@@ -10,7 +10,7 @@ import requests
 import urllib.parse
 
 def index(request):
-   return HttpResponse("200 OK")
+   return render(request,("landing.html"))
 
 def api(request):
    try:
