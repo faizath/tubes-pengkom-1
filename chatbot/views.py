@@ -113,7 +113,7 @@ def dashboard(request):
    TODAY_UNIX = today_unix()
    data_admin = ChatbotUser.objects.get(username="admin")
    data_cart = ChatbotCart.objects.all()
-   SOURCE_CODE = "https://github.com/faizath/chatbot-simulation"
+   SOURCE_CODE = "https://github.com/faizath/chatbot"
    today_data_sales = ChatbotSale.objects.filter(date=TODAY_UNIX)
    total_data_sales = ChatbotSale.objects.all()
    today_income = 0
